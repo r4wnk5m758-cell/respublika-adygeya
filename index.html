@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Республика Адыгея RP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17231e;color:white;font-family:Arial;overflow:hidden}
+header{height:55px;background:#111b18;padding:17px;font-weight:bold}
+#game{display:block;width:100vw;height:calc(100dvh - 55px);touch-action:none}
+.hud{position:absolute;top:65px;left:12px;background:#101bca99;padding:10px;border-radius:10px}
+.controls{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-around;align-items:end}
+button{border:0;border-radius:50%;background:#ffffff33;color:white;width:70px;height:70px;font-size:23px}
+#action{border-radius:15px;width:95px;height:55px;background:#ad792c}
+</style>
+</head>
+<body>
+<header>🇷🇺 РЕСПУБЛИКА АДЫГЕЯ • RP</header>
+<canvas id="game"></canvas>
+<div class="hud">
+  <div>Игрок: Новичок</div>
+  <div>Деньги: 5 000 ₽</div>
+  <div>Здоровье: 100 HP</div>
+</div>
+<div class="controls">
+  <button id="left">←</button>
+  <button id="up">↑</button>
+  <button id="down">↓</button>
+  <button id="right">→</button>
+  <button id="action">Действие</button>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+let W,H,x=0,y=0,keys={};
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=(innerHeight-55)*devicePixelRatio}
+onresize=resize;resize();
+['left','right','up','down'].forEach(id=>{
+ const b=document.getElementById(id);
+ b.onpointerdown=e=>{e.preventDefault();keys[id]=true};
+ b.onpointerup=b.onpointercancel=()=>keys[id]=false;
+});
+function draw(){
+ let s=devicePixelRatio;
+ ctx.fillStyle='#426b45';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(W/2-x*s,H/2-y*s);
+ // дороги и город
+ ctx.fillStyle='#55595b';
+ for(let i=-1500;i<1500;i+=300){
+ ctx.fillRect(i,-1500,100,3000);
+ ctx.fillRect(-1500,i,3000,100);
+ }
+ ctx.fillStyle='#b5aa87';
+ for(let i=-1200;i<1200;i+=300)
+ for(let j=-1200;j<1200;j+=300){
+ ctx.fillRect(i+120,j+120,130,130);
+ }
+ // игрок
+ ctx.fillStyle='#2469ff';ctx.fillRect(x-13,y-13,26,26);
+ ctx.fillStyle='white';ctx.font='16px Arial';
+ ctx.fillText('Ты',x-10,y-23);
+ ctx.restore();
+}
+function loop(){
+ let speed=3;
+ if(keys.left)x-=speed;
+ if(keys.right)x+=speed;
+ if(keys.up)y-=speed;
+ if(keys.down)y+=speed;
+ draw();requestAnimationFrame(loop);
+}
+loop();
+document.getElementById('action').onclick=()=>alert('Добро пожаловать в Республику Адыгея!');
+</script>
+</body>
+</html>
