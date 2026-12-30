@@ -1,76 +1,151 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Республика Адыгея RP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LEGEND RUSSIA RP</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#17231e;color:white;font-family:Arial;overflow:hidden}
-header{height:55px;background:#111b18;padding:17px;font-weight:bold}
-#game{display:block;width:100vw;height:calc(100dvh - 55px);touch-action:none}
-.hud{position:absolute;top:65px;left:12px;background:#101bca99;padding:10px;border-radius:10px}
-.controls{position:absolute;bottom:25px;left:0;right:0;display:flex;justify-content:space-around;align-items:end}
-button{border:0;border-radius:50%;background:#ffffff33;color:white;width:70px;height:70px;font-size:23px}
-#action{border-radius:15px;width:95px;height:55px;background:#ad792c}
+html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial;background:#8ca9bd}
+#game canvas{display:block}
+#logo,#hud,#joy,#buttons,#status{position:fixed;z-index:5;color:white}
+#logo{top:12px;left:12px;font-weight:bold;text-shadow:0 2px 5px #000}
+#logo span{color:#ff4545}
+#hud{top:42px;left:12px;background:#101820dd;padding:10px;border-radius:10px;font-size:13px;line-height:1.6}
+#joy{bottom:25px;left:22px;width:112px;height:112px;border:2px solid #fff9;border-radius:50%;background:#0006;touch-action:none}
+#stick{position:absolute;left:31px;top:31px;width:46px;height:46px;border-radius:50%;background:#fffd}
+#buttons{right:14px;bottom:25px;display:grid;gap:9px}
+button{color:white;background:#101820e8;border:1px solid #fff9;border-radius:12px;padding:14px;font-weight:bold}
+#status{bottom:150px;left:50%;transform:translateX(-50%);background:#101820dd;border-radius:9px;padding:9px;font-size:12px;white-space:nowrap}
+#loading{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#101820;color:white;font-size:18px;text-align:center;padding:25px}
 </style>
 </head>
 <body>
-<header>🇷🇺 РЕСПУБЛИКА АДЫГЕЯ • RP</header>
-<canvas id="game"></canvas>
-<div class="hud">
-  <div>Игрок: Новичок</div>
-  <div>Деньги: 5 000 ₽</div>
-  <div>Здоровье: 100 HP</div>
+<div id="game"></div>
+<div id="logo">LEGEND <span>RUSSIA RP</span></div>
+<div id="hud">Сервер: Адыгея<br>Уровень: 1 · Новичок<br>Баланс: 1 000 000 ₽<br>Здоровье: 100 HP</div>
+<div id="joy"><div id="stick"></div></div>
+<div id="buttons">
+<button id="carBtn">Сесть в авто</button>
+<button id="actionBtn">Действие</button>
 </div>
-<div class="controls">
-  <button id="left">←</button>
-  <button id="up">↑</button>
-  <button id="down">↓</button>
-  <button id="right">→</button>
-  <button id="action">Действие</button>
-</div>
+<div id="status">Добро пожаловать в LEGEND RUSSIA RP!</div>
+<div id="loading">Загрузка 3D мира…</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-let W,H,x=0,y=0,keys={};
-function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=(innerHeight-55)*devicePixelRatio}
-onresize=resize;resize();
-['left','right','up','down'].forEach(id=>{
- const b=document.getElementById(id);
- b.onpointerdown=e=>{e.preventDefault();keys[id]=true};
- b.onpointerup=b.onpointercancel=()=>keys[id]=false;
-});
-function draw(){
- let s=devicePixelRatio;
- ctx.fillStyle='#426b45';ctx.fillRect(0,0,W,H);
- ctx.save();ctx.translate(W/2-x*s,H/2-y*s);
- // дороги и город
- ctx.fillStyle='#55595b';
- for(let i=-1500;i<1500;i+=300){
- ctx.fillRect(i,-1500,100,3000);
- ctx.fillRect(-1500,i,3000,100);
- }
- ctx.fillStyle='#b5aa87';
- for(let i=-1200;i<1200;i+=300)
- for(let j=-1200;j<1200;j+=300){
- ctx.fillRect(i+120,j+120,130,130);
- }
- // игрок
- ctx.fillStyle='#2469ff';ctx.fillRect(x-13,y-13,26,26);
- ctx.fillStyle='white';ctx.font='16px Arial';
- ctx.fillText('Ты',x-10,y-23);
- ctx.restore();
+(function(){
+const loading=document.getElementById('loading');
+function fail(msg){loading.style.display='grid';loading.textContent=msg;}
+if(!window.THREE){fail('Не загрузилась 3D-библиотека. Проверь интернет и обнови страницу.');return;}
+try{
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb7ce);
+scene.fog=new THREE.Fog(0x9bb7ce,55,170);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+document.getElementById('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x59604d,1.5));
+const sun=new THREE.DirectionalLight(0xffedcf,1.3);
+sun.position.set(-30,55,25);scene.add(sun);
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.8});}
+function box(x,y,z,w,h,d,c){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+m.position.set(x,y,z);scene.add(m);return m;
 }
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x557b4c));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+box(0,.04,0,200,.08,13,0x30363b);
+box(0,.05,0,13,.1,200,0x30363b);
+for(let x=-95;x<100;x+=10)box(x,.1,0,5,.02,.15,0xe9dfaa);
+for(let z=-95;z<100;z+=10)box(0,.1,z,.15,.02,5,0xe9dfaa);
+for(let x=-80;x<=80;x+=22){
+for(let z=-80;z<=80;z+=24){
+if(Math.abs(x)<15||Math.abs(z)<15)continue;
+const h=9+Math.random()*20;
+box(x,h/2,z,12,h,12,[0x999990,0x777f88,0xb5aa98,0x687780][Math.floor(Math.random()*4)]);
+}}
+function tree(x,z){
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.8,7),mat(0x62452e));
+trunk.position.set(x,.9,z);scene.add(trunk);
+const crown=new THREE.Mesh(new THREE.SphereGeometry(1.2,9,7),mat(0x28633a));
+crown.position.set(x,2.4,z);scene.add(crown);
+}
+for(let i=0;i<45;i++){
+let x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;
+if(Math.abs(x)>12&&Math.abs(z)>12)tree(x,z);
+}
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.55,10),mat(0x202a36));
+body.position.y=1.25;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),mat(0xd4a17d));
+head.position.y=2.2;player.add(head);
+player.position.set(0,0,7);
+const car=new THREE.Group();scene.add(car);car.position.set(5,0,10);
+const chassis=new THREE.Mesh(new THREE.BoxGeometry(2.2,.65,4.4),mat(0x10151c));
+chassis.position.y=.75;car.add(chassis);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.72,2.1),mat(0x253d4d));
+cabin.position.set(0,1.42,-.15);car.add(cabin);
+for(const x of [-1,1])for(const z of [-1.45,1.45]){
+const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),mat(0x111111));
+wheel.rotation.z=Math.PI/2;wheel.position.set(x,.45,z);car.add(wheel);
+}
+let sign=box(-4,2.1,-5,7,2,.25,0x17232e);
+const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+const ctx=canvas.getContext('2d');ctx.fillStyle='#17232e';ctx.fillRect(0,0,512,128);
+ctx.fillStyle='white';ctx.font='bold 54px Arial';ctx.textAlign='center';
+ctx.fillText('МАЙКОП • АДЫГЕЯ',256,80);
+const board=new THREE.Mesh(new THREE.PlaneGeometry(6.8,1.7),
+new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas)}));
+board.position.set(-4,2.1,-4.86);scene.add(board);
+let mx=0,my=0,active=false,inCar=false;
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');
+function move(e){
+const r=joy.getBoundingClientRect();
+let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+let len=Math.min(34,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);
+mx=Math.cos(a)*len/34;my=Math.sin(a)*len/34;
+stick.style.left=(31+mx*30)+'px';stick.style.top=(31+my*30)+'px';
+}
+joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId);move(e);});
+joy.addEventListener('pointermove',e=>{if(active)move(e);});
+function stop(){active=false;mx=0;my=0;stick.style.left='31px';stick.style.top='31px';}
+joy.addEventListener('pointerup',stop);joy.addEventListener('pointercancel',stop);
+document.getElementById('carBtn').onclick=()=>{
+inCar=!inCar;
+document.getElementById('carBtn').textContent=inCar?'Выйти из авто':'Сесть в авто';
+document.getElementById('status').textContent=inCar?'Ты сел в автомобиль':'Ты вышел из автомобиля';
+};
+document.getElementById('actionBtn').onclick=()=>{
+document.getElementById('status').textContent='Здесь будут задания и взаимодействия';
+};
 function loop(){
- let speed=3;
- if(keys.left)x-=speed;
- if(keys.right)x+=speed;
- if(keys.up)y-=speed;
- if(keys.down)y+=speed;
- draw();requestAnimationFrame(loop);
+requestAnimationFrame(loop);
+const target=inCar?car:player;
+if(Math.abs(mx)+Math.abs(my)>.05){
+target.position.x+=mx*(inCar?.2:.12);
+target.position.z+=my*(inCar?.2:.12);
+target.rotation.y=Math.atan2(mx,my);
 }
-loop();
-document.getElementById('action').onclick=()=>alert('Добро пожаловать в Республику Адыгея!');
+if(inCar){player.position.copy(car.position);player.position.y=-20;}
+const look=new THREE.Vector3(target.position.x,target.position.y+1,target.position.z);
+const behind=new THREE.Vector3(
+target.position.x+Math.sin(target.rotation.y)*8,
+5.5,
+target.position.z+Math.cos(target.rotation.y)*8
+);
+camera.position.lerp(behind,.08);camera.lookAt(look);
+renderer.render(scene,camera);
+}
+loop();loading.style.display='none';
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+}catch(e){fail('Ошибка запуска 3D: '+e.message);}
+})();
 </script>
 </body>
 </html>
